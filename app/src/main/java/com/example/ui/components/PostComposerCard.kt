@@ -191,7 +191,6 @@ fun PostComposerCard(
 
       Spacer(modifier = Modifier.height(8.dp))
 
-      // Quick Hashtag Picker Row
       Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -251,7 +250,6 @@ fun PostComposerCard(
 
           Spacer(modifier = Modifier.width(6.dp))
 
-          // Character counter indicator
           Box(contentAlignment = Alignment.Center, modifier = Modifier.size(34.dp)) {
             CircularProgressIndicator(
               progress = { progress },
