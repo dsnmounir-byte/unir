@@ -1,6 +1,12 @@
 package com.example.ui.screens
 
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,11 +34,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
@@ -52,6 +60,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
@@ -63,6 +72,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,7 +80,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -80,7 +93,6 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.NotificationEntity
 import com.example.data.PostEntity
-import com.example.data.PostWithComments
 import com.example.data.UserProfileEntity
 import com.example.ui.NabdUiState
 import com.example.ui.TrendingTopic
@@ -102,6 +114,30 @@ import com.example.ui.theme.NabdSurfaceVariant
 import com.example.ui.theme.NabdTextMuted
 import com.example.ui.theme.NabdTextPrimary
 import com.example.ui.theme.NabdTextSecondary
+import java.io.File
+import java.io.FileOutputStream
+
+private const val PREFS_NAME = "nabd_profile_prefs"
+private const val KEY_NOTIFICATIONS_ENABLED = "notifications_enabled"
+private const val KEY_COMPACT_FEED = "compact_feed"
+
+private fun customMediaFile(context: Context, fileName: String): File =
+  File(context.filesDir, fileName)
+
+private fun saveUriToInternalFile(context: Context, uri: Uri, fileName: String): Boolean =
+  runCatching {
+    val input = context.contentResolver.openInputStream(uri) ?: return false
+    val outFile = customMediaFile(context, fileName)
+    input.use { inStream ->
+      FileOutputStream(outFile).use { outStream -> inStream.copyTo(outStream) }
+    }
+    true
+  }.getOrDefault(false)
+
+private fun loadBitmapFromFile(file: File): ImageBitmap? {
+  if (!file.exists()) return null
+  return runCatching { BitmapFactory.decodeFile(file.absolutePath)?.asImageBitmap() }.getOrNull()
+}
 
 @Composable
 fun HomeFeedScreen(
@@ -392,9 +428,7 @@ fun ExploreScreen(
       TrendingTopicsCard(
         topics = uiState.trendingTopics,
         selectedTag = activeTag,
-        onTopicClick = { tag ->
-          onSelectHashtag(if (activeTag == tag) null else tag)
-        },
+        onTopicClick = { tag -> onSelectHashtag(if (activeTag == tag) null else tag) },
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
       )
     }
@@ -696,9 +730,31 @@ fun ProfileScreen(
 ) {
   BackHandler(onBack = onBackToHome)
 
+  val context = LocalContext.current
   val profile = uiState.userProfile
   var selectedSubTab by rememberSaveable { mutableIntStateOf(0) }
   var showEditDialog by rememberSaveable { mutableStateOf(false) }
+  var showSettingsDialog by rememberSaveable { mutableStateOf(false) }
+  var mediaVersion by rememberSaveable { mutableIntStateOf(0) }
+
+  val coverBitmap =
+    remember(mediaVersion) { loadBitmapFromFile(customMediaFile(context, "cover_custom.jpg")) }
+  val avatarBitmap =
+    remember(mediaVersion) { loadBitmapFromFile(customMediaFile(context, "avatar_custom.jpg")) }
+
+  val coverPicker =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+      if (uri != null && saveUriToInternalFile(context, uri, "cover_custom.jpg")) {
+        mediaVersion += 1
+      }
+    }
+
+  val avatarPicker =
+    rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+      if (uri != null && saveUriToInternalFile(context, uri, "avatar_custom.jpg")) {
+        mediaVersion += 1
+      }
+    }
 
   val displayedPosts =
     when (selectedSubTab) {
@@ -713,13 +769,22 @@ fun ProfileScreen(
   ) {
     item(key = "profile_header") {
       Column(modifier = Modifier.fillMaxWidth()) {
-        Box(modifier = Modifier.fillMaxWidth().height(150.dp)) {
-          Image(
-            painter = painterResource(id = R.drawable.img_profile_banner_1797564141732),
-            contentDescription = "غلاف الملف الشخصي",
-            modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-          )
+        Box(modifier = Modifier.fillMaxWidth().height(156.dp)) {
+          if (coverBitmap != null) {
+            Image(
+              bitmap = coverBitmap,
+              contentDescription = "غلاف الملف الشخصي",
+              modifier = Modifier.fillMaxSize(),
+              contentScale = ContentScale.Crop,
+            )
+          } else {
+            Image(
+              painter = painterResource(id = R.drawable.img_profile_banner_1797564141732),
+              contentDescription = "غلاف الملف الشخصي",
+              modifier = Modifier.fillMaxSize(),
+              contentScale = ContentScale.Crop,
+            )
+          }
           Box(
             modifier =
               Modifier.fillMaxSize()
@@ -729,6 +794,31 @@ fun ProfileScreen(
                   )
                 )
           )
+          Surface(
+            onClick = {
+              coverPicker.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+              )
+            },
+            shape = CircleShape,
+            color = NabdSurface.copy(alpha = 0.85f),
+            border = BorderStroke(1.dp, NabdOutlineSubtle),
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Icon(
+                imageVector = Icons.Outlined.CameraAlt,
+                contentDescription = "تغيير الغلاف",
+                tint = NabdSkyPrimary,
+                modifier = Modifier.size(16.dp),
+              )
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("الغلاف", style = MaterialTheme.typography.labelSmall, color = NabdTextPrimary)
+            }
+          }
         }
 
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
@@ -738,29 +828,87 @@ fun ProfileScreen(
             verticalAlignment = Alignment.Bottom,
           ) {
             Box(
-              modifier =
-                Modifier.offset(y = (-34).dp)
-                  .clip(CircleShape)
-                  .background(NabdBackground)
-                  .padding(4.dp)
+              modifier = Modifier.offset(y = (-34).dp),
+              contentAlignment = Alignment.BottomEnd,
             ) {
-              NabdAvatar(name = profile.displayName, seed = 6, size = 76.dp)
+              Box(
+                modifier =
+                  Modifier.clip(CircleShape)
+                    .background(NabdBackground)
+                    .padding(4.dp)
+                    .clickable {
+                      avatarPicker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                      )
+                    }
+              ) {
+                if (avatarBitmap != null) {
+                  Image(
+                    bitmap = avatarBitmap,
+                    contentDescription = "الصورة الشخصية",
+                    modifier = Modifier.size(76.dp).clip(CircleShape),
+                    contentScale = ContentScale.Crop,
+                  )
+                } else {
+                  NabdAvatar(name = profile.displayName, seed = 6, size = 76.dp)
+                }
+              }
+              Surface(
+                onClick = {
+                  avatarPicker.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                  )
+                },
+                shape = CircleShape,
+                color = NabdSkyPrimary,
+                modifier = Modifier.size(28.dp),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    imageVector = Icons.Outlined.CameraAlt,
+                    contentDescription = "تغيير الصورة الشخصية",
+                    tint = Color(0xFF061624),
+                    modifier = Modifier.size(15.dp),
+                  )
+                }
+              }
             }
 
-            OutlinedButton(
-              onClick = { showEditDialog = true },
-              shape = CircleShape,
-              border = BorderStroke(1.dp, NabdOutline),
-              colors = ButtonDefaults.outlinedButtonColors(contentColor = NabdTextPrimary),
-              modifier = Modifier.padding(bottom = 8.dp).testTag("edit_profile_button"),
+            Row(
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.padding(bottom = 8.dp),
             ) {
-              Icon(
-                imageVector = Icons.Outlined.Edit,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-              )
-              Spacer(modifier = Modifier.width(6.dp))
-              Text("تعديل الملف", style = MaterialTheme.typography.labelLarge)
+              OutlinedButton(
+                onClick = { showEditDialog = true },
+                shape = CircleShape,
+                border = BorderStroke(1.dp, NabdOutline),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = NabdTextPrimary),
+                modifier = Modifier.testTag("edit_profile_button"),
+              ) {
+                Icon(
+                  imageVector = Icons.Outlined.Edit,
+                  contentDescription = null,
+                  modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("تعديل الملف", style = MaterialTheme.typography.labelLarge)
+              }
+
+              OutlinedButton(
+                onClick = { showSettingsDialog = true },
+                shape = CircleShape,
+                border = BorderStroke(1.dp, NabdOutline),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = NabdSkyPrimary),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                modifier = Modifier.testTag("profile_settings_button"),
+              ) {
+                Icon(
+                  imageVector = Icons.Outlined.Settings,
+                  contentDescription = "الإعدادات",
+                  modifier = Modifier.size(18.dp),
+                )
+              }
             }
           }
 
@@ -891,6 +1039,86 @@ fun ProfileScreen(
       },
     )
   }
+
+  if (showSettingsDialog) {
+    ProfileSettingsDialog(
+      context = context,
+      onDismiss = { showSettingsDialog = false },
+      onResetMedia = {
+        customMediaFile(context, "avatar_custom.jpg").delete()
+        customMediaFile(context, "cover_custom.jpg").delete()
+        mediaVersion += 1
+      },
+    )
+  }
+}
+
+@Composable
+private fun ProfileSettingsDialog(
+  context: Context,
+  onDismiss: () -> Unit,
+  onResetMedia: () -> Unit,
+) {
+  val prefs = remember { context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+  var notificationsEnabled by rememberSaveable {
+    mutableStateOf(prefs.getBoolean(KEY_NOTIFICATIONS_ENABLED, true))
+  }
+  var compactFeed by rememberSaveable {
+    mutableStateOf(prefs.getBoolean(KEY_COMPACT_FEED, false))
+  }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    containerColor = NabdSurface,
+    titleContentColor = NabdTextPrimary,
+    textContentColor = NabdTextPrimary,
+    title = { Text("الإعدادات", style = MaterialTheme.typography.titleLarge) },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text("تفعيل الإشعارات", style = MaterialTheme.typography.bodyMedium)
+          Switch(
+            checked = notificationsEnabled,
+            onCheckedChange = {
+              notificationsEnabled = it
+              prefs.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, it).apply()
+            },
+          )
+        }
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text("عرض مضغوط", style = MaterialTheme.typography.bodyMedium)
+          Switch(
+            checked = compactFeed,
+            onCheckedChange = {
+              compactFeed = it
+              prefs.edit().putBoolean(KEY_COMPACT_FEED, it).apply()
+            },
+          )
+        }
+        HorizontalDivider(color = NabdOutlineSubtle)
+        OutlinedButton(
+          onClick = {
+            onResetMedia()
+            onDismiss()
+          },
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Text("إرجاع الصورة والغلاف الافتراضيين", color = NabdLikeRose)
+        }
+      }
+    },
+    confirmButton = {
+      Button(onClick = onDismiss) { Text("تم") }
+    },
+  )
 }
 
 @Composable
