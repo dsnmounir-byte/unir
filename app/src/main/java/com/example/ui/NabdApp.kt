@@ -53,7 +53,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.R
 import com.example.data.PostEntity
 import com.example.ui.screens.BookmarksScreen
 import com.example.ui.screens.ExploreScreen
@@ -67,6 +66,7 @@ import com.example.ui.theme.NabdSkyContainer
 import com.example.ui.theme.NabdSkyPrimary
 import com.example.ui.theme.NabdSurface
 import com.example.ui.theme.NabdTextSecondary
+import com.unir.notes.R
 
 private data class NavItemSpec(
   val tab: NabdTab,
@@ -131,69 +131,4 @@ fun NabdApp(viewModel: NabdViewModel = viewModel()) {
           ) {
             NavItems.forEach { item ->
               val selected = uiState.selectedTab == item.tab
-              NavigationBarItem(
-                selected = selected,
-                onClick = { viewModel.selectTab(item.tab) },
-                modifier = Modifier.testTag(item.testTag),
-                icon = {
-                  NavItemIcon(
-                    item = item,
-                    selected = selected,
-                    unreadNotifications = uiState.unreadNotificationsCount,
-                  )
-                },
-                label = {
-                  Text(
-                    text = stringResource(item.labelRes),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                  )
-                },
-                colors =
-                  NavigationBarItemDefaults.colors(
-                    selectedIconColor = NabdSkyPrimary,
-                    selectedTextColor = NabdSkyPrimary,
-                    indicatorColor = NabdSkyContainer,
-                    unselectedIconColor = NabdTextSecondary,
-                    unselectedTextColor = NabdTextSecondary,
-                  ),
-              )
-            }
-          }
-        }
-      },
-    ) { innerPadding ->
-      Row(
-        modifier = Modifier.fillMaxSize().padding(innerPadding),
-        verticalAlignment = Alignment.Top,
-      ) {
-        if (isExpandedWidth) {
-          NavigationRail(
-            containerColor = NabdSurface,
-            contentColor = NabdSkyPrimary,
-            modifier = Modifier.fillMaxHeight(),
-          ) {
-            Spacer(modifier = Modifier.weight(0.1f))
-            NavItems.forEach { item ->
-              val selected = uiState.selectedTab == item.tab
-              NavigationRailItem(
-                selected = selected,
-                onClick = { viewModel.selectTab(item.tab) },
-                modifier = Modifier.testTag(item.testTag),
-                icon = {
-                  NavItemIcon(
-                    item = item,
-                    selected = selected,
-                    unreadNotifications = uiState.unreadNotificationsCount,
-                  )
-                },
-                label = {
-                  Text(
-                    text = stringResource(item.labelRes),
-                    style = MaterialTheme.typography.labelSmall,
-                  )
-                },
-                colors =
-                  NavigationRailItemDefaults.colors(
-                    selectedIconColor = NabdSkyPrimary,
-                    
+              
