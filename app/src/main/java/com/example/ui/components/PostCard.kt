@@ -64,7 +64,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.R
 import com.example.data.CommentEntity
 import com.example.data.PostEntity
 import com.example.data.PostWithComments
@@ -79,6 +78,7 @@ import com.example.ui.theme.NabdSurfaceVariant
 import com.example.ui.theme.NabdTextMuted
 import com.example.ui.theme.NabdTextPrimary
 import com.example.ui.theme.NabdTextSecondary
+import com.unir.notes.R
 import kotlinx.coroutines.delay
 
 @Composable
