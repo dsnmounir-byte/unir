@@ -45,7 +45,7 @@ fun NabdAvatar(
   modifier: Modifier = Modifier,
 ) {
   val baseColor = AvatarColors[abs(seed) % AvatarColors.size]
-  val initial = name.trim().firstOrNull()?.toString() ?: "ن"
+  val initial = name.trim().firstOrNull()?.toString() ?: "U"
   Box(
     modifier =
       modifier
