@@ -10,7 +10,7 @@ plugins {
 
 android {
   namespace = "com.unir.notes"
-  compileSdk = 35
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.unir.notes"
