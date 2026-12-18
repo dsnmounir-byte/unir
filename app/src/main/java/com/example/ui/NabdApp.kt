@@ -3,15 +3,10 @@ package com.example.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -24,21 +19,14 @@ import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,21 +35,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.PostEntity
-import com.example.ui.screens.BookmarksScreen
-import com.example.ui.screens.ExploreScreen
-import com.example.ui.screens.HomeFeedScreen
-import com.example.ui.screens.NotificationsScreen
-import com.example.ui.screens.ProfileScreen
-import com.example.ui.screens.TrendingTopicsCard
 import com.example.ui.theme.NabdBackground
-import com.example.ui.theme.NabdOutlineSubtle
 import com.example.ui.theme.NabdSkyContainer
 import com.example.ui.theme.NabdSkyPrimary
 import com.example.ui.theme.NabdSurface
@@ -116,7 +96,6 @@ fun NabdApp(viewModel: NabdViewModel = viewModel()) {
 
   BoxWithConstraints(modifier = Modifier.fillMaxSize().background(NabdBackground)) {
     val isExpandedWidth = maxWidth >= 680.dp
-    val showSupportingTrendingPane = maxWidth >= 920.dp
 
     Scaffold(
       modifier = Modifier.fillMaxSize(),
@@ -131,4 +110,39 @@ fun NabdApp(viewModel: NabdViewModel = viewModel()) {
           ) {
             NavItems.forEach { item ->
               val selected = uiState.selectedTab == item.tab
-              
+              NavigationBarItem(
+                selected = selected,
+                onClick = { viewModel.selectTab(item.tab) },
+                icon = {
+                  Icon(
+                    imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                    contentDescription = stringResource(item.labelRes),
+                  )
+                },
+                label = { Text(text = stringResource(item.labelRes)) },
+                colors =
+                  NavigationBarItemDefaults.colors(
+                    selectedIconColor = NabdSkyPrimary,
+                    selectedTextColor = NabdSkyPrimary,
+                    indicatorColor = NabdSkyContainer,
+                    unselectedIconColor = NabdTextSecondary,
+                    unselectedTextColor = NabdTextSecondary,
+                  ),
+              )
+            }
+          }
+        }
+      },
+    ) { innerPadding ->
+      Box(
+        modifier = Modifier.fillMaxSize().padding(innerPadding),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(
+          text = uiState.selectedTab.name,
+          color = NabdTextSecondary,
+        )
+      }
+    }
+  }
+}
