@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -46,12 +45,12 @@ data class NabdUiState(
   val trendingTopics: List<TrendingTopic> = emptyList(),
   val userProfile: UserProfileEntity =
     UserProfileEntity(
-      displayName = "معتز الشمري",
-      handle = "@moataz_sh",
-      bio = "مصمم ومطور تطبيقات • أكتب عن التقنية العربية وتجربة المستخدم والقهوة المختصة ☕️✨",
-      location = "الرياض",
-      followersCount = 1284,
-      followingCount = 342,
+      displayName = "unir",
+      handle = "@unir_notes",
+      bio = "دفتر ملاحظات داكن • حفظ محلي ومزامنة سحابية",
+      location = "المغرب",
+      followersCount = 0,
+      followingCount = 0,
     ),
   val expandedCommentPostIds: Set<Long> = emptySet(),
   val isLoaded: Boolean = false,
@@ -150,7 +149,7 @@ class NabdViewModel(application: Application) : AndroidViewModel(application) {
     val currentProfile = uiState.value.userProfile
     viewModelScope.launch {
       repository.createPost(currentProfile, trimmed, hashtag, imageUrl)
-      _events.tryEmit("تم نشر نبضتك بنجاح ✨")
+      _events.tryEmit("تم حفظ الملاحظة")
     }
   }
 
@@ -185,21 +184,21 @@ class NabdViewModel(application: Application) : AndroidViewModel(application) {
       if (!expandedCommentIdsFlow.value.contains(postId)) {
         expandedCommentIdsFlow.value = expandedCommentIdsFlow.value + postId
       }
-      _events.tryEmit("تمت إضافة ردك")
+      _events.tryEmit("تمت إضافة التعليق")
     }
   }
 
   fun deletePost(postId: Long) {
     viewModelScope.launch {
       repository.deletePost(postId)
-      _events.tryEmit("تم حذف المنشور")
+      _events.tryEmit("تم نقل الملاحظة إلى السلة")
     }
   }
 
   fun updateProfile(displayName: String, bio: String, location: String) {
     viewModelScope.launch {
       repository.updateProfile(displayName, bio, location)
-      _events.tryEmit("تم تحديث ملفك الشخصي")
+      _events.tryEmit("تم تحديث الملف الشخصي")
     }
   }
 
