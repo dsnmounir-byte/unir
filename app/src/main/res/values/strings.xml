@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">نبض</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_explore">استكشف</string>
+    <string name="nav_notifications">الإشعارات</string>
+    <string name="nav_bookmarks">المحفوظات</string>
+    <string name="nav_profile">حسابي</string>
+    <string name="composer_placeholder">ماذا يدور في ذهنك الآن؟ شارك نبضة...</string>
+    <string name="composer_publish">نشر</string>
+    <string name="composer_image_url_hint">أضف رابط صورة (اختياري)</string>
+    <string name="search_hint">ابحث في المنشورات أو الهاشتاجات...</string>
+    <string name="trending_title">المواضيع الرائجة</string>
+    <string name="comments_title">الردود والتعليقات</string>
+    <string name="add_comment_hint">أضف رداً...</string>
+    <string name="send_reply">رد</string>
+    <string name="copied_link_msg">تم نسخ رابط المنشور</string>
+    <string name="repost_msg">تمت إعادة النشر في صفحتك</string>
+    <string name="bookmark_added_msg">تم الحفظ في المحفوظات</string>
+    <string name="bookmark_removed_msg">تمت الإزالة من المحفوظات</string>
+    <string name="empty_bookmarks_title">لا توجد منشورات محفوظة بعد</string>
+    <string name="empty_bookmarks_subtitle">اضغط على أيقونة الحفظ في أي منشور للعودة إليه لاحقاً بسهولة.</string>
+    <string name="empty_search_title">لا توجد نتائج مطابقة</string>
+    <string name="empty_search_subtitle">جرّب البحث بكلمة مفتاحية أخرى أو اختر وسماً من المواضيع الرائجة.</string>
+</resources>

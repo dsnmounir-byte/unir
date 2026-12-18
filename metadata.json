@@ -1,0 +1,6 @@
+{
+  "name": "نبض",
+  "description": "منصة تواصل اجتماعي عربية للتدوين المصغّر بتصميم ليلي أنيق ودعم كامل للغة العربية RTL",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
