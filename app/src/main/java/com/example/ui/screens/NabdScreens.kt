@@ -90,7 +90,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.NotificationEntity
 import com.example.data.PostEntity
 import com.example.data.UserProfileEntity
@@ -114,6 +113,7 @@ import com.example.ui.theme.NabdSurfaceVariant
 import com.example.ui.theme.NabdTextMuted
 import com.example.ui.theme.NabdTextPrimary
 import com.example.ui.theme.NabdTextSecondary
+import com.unir.notes.R
 import java.io.File
 import java.io.FileOutputStream
 
