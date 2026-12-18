@@ -18,12 +18,12 @@ class NabdRepository(private val dao: NabdDao) {
     dao.upsertProfile(
       UserProfileEntity(
         id = 1,
-        displayName = "معتز الشمري",
-        handle = "@moataz_sh",
-        bio = "مصمم ومطور تطبيقات • أكتب عن التقنية العربية وتجربة المستخدم والقهوة المختصة ☕️✨",
-        location = "الرياض",
-        followersCount = 1284,
-        followingCount = 342,
+        displayName = "unir",
+        handle = "@unir_notes",
+        bio = "دفتر ملاحظات داكن • حفظ محلي ومزامنة سحابية",
+        location = "المغرب",
+        followersCount = 0,
+        followingCount = 0,
       )
     )
 
@@ -190,7 +190,7 @@ class NabdRepository(private val dao: NabdDao) {
         actorName = "سارة المنصور",
         actorHandle = "@sara_tech",
         actorAvatarSeed = 0,
-        message = "أعجبت بمنشورك حول واجهات الاستخدام العربية",
+        message = "أعجبت بملاحظتك حول واجهات الاستخدام العربية",
         postSnippet = "تصميم واجهات عربية حقيقية يبدأ من خط واضح...",
         postId = p1,
         isRead = false,
@@ -216,7 +216,7 @@ class NabdRepository(private val dao: NabdDao) {
         actorName = "فيصل الدوسري",
         actorHandle = "@faisal_ai",
         actorAvatarSeed = 3,
-        message = "أعاد نشر نبضتك لمتابعيه",
+        message = "أعاد نشر ملاحظتك لمتابعيه",
         postSnippet = "المحتوى العربي التقني يشهد نمواً رائعاً هذا العام...",
         postId = p4,
         isRead = true,
@@ -315,12 +315,12 @@ class NabdRepository(private val dao: NabdDao) {
     dao.upsertProfile(
       UserProfileEntity(
         id = 1,
-        displayName = displayName.trim().ifEmpty { "معتز الشمري" },
-        handle = "@moataz_sh",
+        displayName = displayName.trim().ifEmpty { "unir" },
+        handle = "@unir_notes",
         bio = bio.trim(),
-        location = location.trim().ifEmpty { "الرياض" },
-        followersCount = 1284,
-        followingCount = 342,
+        location = location.trim().ifEmpty { "المغرب" },
+        followersCount = 0,
+        followingCount = 0,
       )
     )
   }
